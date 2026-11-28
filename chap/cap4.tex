@@ -383,8 +383,171 @@ Substituindo a Equação~\eqref{eq:deformada_coordenadas_locais} na Equação~\e
 Cabe ressaltar que a configuração deformada apresentada corresponde a uma aproximação baseada na interpolação dos deslocamentos e das rotações nodais. Dessa forma, não é considerada explicitamente a parcela particular dos deslocamentos associada aos carregamentos distribuídos ao longo dos elementos de barra. A qualidade dessa representação depende, portanto, também do refinamento da discretização do modelo estrutural.
 
 \section{Determinação dos esforços solicitantes para o dimensionamento}
+\label{sec:esforcos_dimensionamento}
 
 No programa desenvolvido neste trabalho, o dimensionamento das armaduras longitudinais e transversais é realizado exclusivamente com base nos esforços solicitantes obtidos nas extremidades dos elementos de barra. Dessa forma, cada elemento possui duas seções de dimensionamento, correspondentes aos seus nós inicial e final.
+
+A determinação desses esforços compreende a recuperação das forças nodais a partir dos deslocamentos da estrutura e, quando prescrita, a atualização iterativa da rigidez à flexão dos banzos tracionados das aberturas.
+
+\subsection{Determinação das solicitações nodais}
+
+Após a resolução do sistema apresentado na equação \eqref{eq:rigidez_estrutura}, considerando as condições de contorno, extraem-se do vetor $\mathbf{U}$ os deslocamentos correspondentes aos seis graus de liberdade de cada barra. O vetor de forças nodais da barra no sistema global é determinado por:
+
+\begin{equation}
+    \mathbf{f}=\mathbf{k}\mathbf{u}+\mathbf{f}_{ep}
+    \label{eq:solicitacoes_globais}
+\end{equation}
+
+em que $\mathbf{u}$ é o vetor de deslocamentos nodais da barra no sistema global, $\mathbf{k}$ é a matriz de rigidez definida na equação \eqref{eq:kG} e $\mathbf{f}_{ep}$ é o vetor de forças de engastamento perfeito associado aos carregamentos aplicados diretamente sobre a barra.
+
+Utilizando a matriz de rotação apresentada na Figura \ref{Fig.4.5} e a transformação dos deslocamentos definida na equação \eqref{eq:deformada_transformacao}, obtém-se a expressão equivalente no sistema local:
+
+\begin{equation}
+    \mathbf{f_L}=\mathbf{k_L}\mathbf{u_L}+\mathbf{f}_{ep,L}
+    \label{eq:solicitacoes_locais}
+\end{equation}
+
+em que $\mathbf{f}_{ep,L}=\mathbf{R}\mathbf{f}_{ep}$. A formulação decorre das relações de transformação de coordenadas do método da rigidez apresentadas anteriormente, conforme \citeonline{Weaver2018}.
+
+Considerando a ordem dos graus de liberdade da barra, escreve-se:
+
+\begin{equation}
+    \mathbf{f_L}=\begin{bmatrix}f_{L,1}&f_{L,2}&f_{L,3}&f_{L,4}&f_{L,5}&f_{L,6}\end{bmatrix}^{\mathrm{T}}.
+\end{equation}
+
+As solicitações internas nas seções inicial e final são obtidas considerando os sinais das forças nodais nas respectivas faces de corte:
+
+\begin{equation}
+    \begin{bmatrix}N_i\\V_i\\M_i\end{bmatrix}
+    =-\begin{bmatrix}f_{L,1}\\f_{L,2}\\f_{L,3}\end{bmatrix},
+    \qquad
+    \begin{bmatrix}N_j\\V_j\\M_j\end{bmatrix}
+    =\begin{bmatrix}f_{L,4}\\f_{L,5}\\f_{L,6}\end{bmatrix}.
+    \label{eq:solicitacoes_extremidades}
+\end{equation}
+
+Para as barras horizontais orientadas da esquerda para a direita, adota-se o esforço normal positivo em tração, o esforço cortante positivo quando orientado para cima na face esquerda da seção e o momento fletor positivo quando comprime as fibras superiores.
+
+\subsection{Redução da rigidez à flexão dos banzos tracionados}
+\label{subsec:rigidez_banzos}
+
+Na região da abertura, a resistência ao momento fletor global envolve a formação de um binário de forças normais nos banzos superior e inferior, além dos momentos fletores locais. A transferência do esforço cortante ocorre pela ação conjunta dos elementos que constituem o quadro de Vierendeel, sendo influenciada pelas suas rigidezes relativas.
+
+Em vigas de concreto armado, a fissuração pode reduzir a rigidez efetiva à flexão dos banzos submetidos à tração. Para investigar, de maneira simplificada, a influência desse fenômeno sobre a distribuição das solicitações internas, introduziu-se um coeficiente modificador de rigidez $\beta_{t,p}$, definido independentemente para cada abertura $p$, tal que:
+
+\begin{equation}
+    0<\beta_{t,p}\leq 1.
+\end{equation}
+
+Para uma barra pertencente a um banzo identificado como tracionado, considera-se:
+
+\begin{equation}
+    (EI)_{ef}=\beta_{t,p}E_{cs}I.
+    \label{eq:rigidez_efetiva_banzo}
+\end{equation}
+
+Para os demais elementos, mantém-se a rigidez à flexão originalmente definida. A rigidez axial dos banzos permanece igual a $E_{cs}A$.
+
+A introdução do modificador na matriz apresentada na Figura \ref{Fig.4.4} é realizada substituindo-se os termos que contêm $EI$ por termos que contêm $\beta EI$, em que $\beta$ é o coeficiente efetivamente atribuído à barra. De forma equivalente, a matriz local pode ser decomposta em duas parcelas:
+
+\begin{equation}
+    \mathbf{k_L}(\beta)=\mathbf{k}_{L,\mathrm{axial}}+\beta\mathbf{k}_{L,\mathrm{flexao}}.
+    \label{eq:rigidez_decomposta_banzo}
+\end{equation}
+
+Dessa forma, são modificados exclusivamente os termos associados à flexão, sem alterar as propriedades geométricas da seção utilizadas no dimensionamento. A transformação para o sistema global é realizada conforme a equação \eqref{eq:kG}. As barras fictícias que representam as bordas laterais das aberturas não recebem esse modificador.
+
+O valor unitário de $\beta_{t,p}$ recupera a rigidez original dos banzos da abertura correspondente.
+
+\subsection{Procedimento iterativo de análise estrutural}
+\label{subsec:iteracao_banzos}
+
+A identificação do banzo tracionado depende das solicitações internas, que, por sua vez, dependem das rigidezes dos elementos. Assim, a redução da rigidez à flexão pode modificar a distribuição dos esforços e alterar a condição de tração ou compressão inicialmente identificada. Para considerar essa dependência, emprega-se um procedimento iterativo de atualização dos coeficientes modificadores.
+
+\subsubsection{Identificação dos banzos tracionados}
+
+Para cada abertura, os banzos superior e inferior são avaliados independentemente. Considerando um banzo $b$ discretizado em $n_b$ barras, determina-se o esforço normal médio ponderado pelos comprimentos dos elementos:
+
+\begin{equation}
+    \overline{N}_b=
+    \frac{\displaystyle\sum_{e=1}^{n_b}L^{(e)}
+    \left(\frac{N_i^{(e)}+N_j^{(e)}}{2}\right)}
+    {\displaystyle\sum_{e=1}^{n_b}L^{(e)}}.
+    \label{eq:normal_medio_banzo}
+\end{equation}
+
+em que $L^{(e)}$ é o comprimento da barra $e$ e $N_i^{(e)}$ e $N_j^{(e)}$ são os esforços normais em suas extremidades, determinados conforme a equação \eqref{eq:solicitacoes_extremidades}. A ponderação permite considerar discretizações com comprimentos de barra distintos.
+
+O coeficiente atribuído a todas as barras de um banzo $b$ da abertura $p$ é definido por:
+
+\begin{equation}
+    \beta_b=\begin{cases}
+        \beta_{t,p}, & \overline{N}_b>\varepsilon_N,\\
+        1, & \overline{N}_b\leq\varepsilon_N,
+    \end{cases}
+    \label{eq:criterio_beta_banzo}
+\end{equation}
+
+em que $\varepsilon_N=10^{-8}\,\mathrm{kN}$ é uma tolerância numérica absoluta. Como os banzos são avaliados independentemente, ambos podem receber a redução caso estejam predominantemente tracionados, ou permanecer com a rigidez original caso nenhum satisfaça o critério.
+
+\subsubsection{Atualização da rigidez e critério de convergência}
+
+Inicialmente, atribui-se $\beta=1$ a todos os elementos. Na iteração $k$, monta-se a matriz de rigidez global $\mathbf{K}^{(k)}$ considerando os modificadores vigentes. Após a aplicação das condições de contorno, resolve-se:
+
+\begin{equation}
+    \mathbf{K}_{01}^{(k)}\mathbf{U}^{(k)}=\mathbf{F}_{01},
+    \label{eq:sistema_iterativo_banzos}
+\end{equation}
+
+em que o índice $01$ indica a incorporação das condições de contorno. Para cada estado de carregamento, o vetor de forças permanece constante durante as iterações.
+
+As forças nodais locais de cada elemento são então recuperadas por:
+
+\begin{equation}
+    \mathbf{f_L}^{(e,k)}=\mathbf{k_L}^{(e)}(\beta^{(e,k)})
+    \mathbf{u_L}^{(e,k)}+\mathbf{f}_{ep,L}^{(e)}.
+\end{equation}
+
+A partir dessas forças, recalculam-se os esforços normais médios dos banzos pela equação \eqref{eq:normal_medio_banzo} e determina-se uma nova configuração de rigidez pela equação \eqref{eq:criterio_beta_banzo}. Os demais elementos conservam o modificador unitário.
+
+Definindo $\boldsymbol{\beta}^{(k)}$ como o vetor de modificadores de todas as barras, considera-se atingida a convergência quando:
+
+\begin{equation}
+    \boldsymbol{\beta}^{(k+1)}=\boldsymbol{\beta}^{(k)}.
+    \label{eq:convergencia_banzos}
+\end{equation}
+
+Caso os modificadores sejam alterados, remonta-se a matriz de rigidez e realiza-se uma nova análise. O procedimento pode ser sintetizado nas seguintes etapas:
+
+\begin{enumerate}
+    \item Inicialização dos modificadores com valor unitário;
+    \item Montagem da matriz de rigidez, aplicação das condições de contorno e determinação dos deslocamentos nodais;
+    \item Recuperação das solicitações nas extremidades das barras;
+    \item Cálculo dos esforços normais médios dos banzos de cada abertura;
+    \item Determinação dos novos modificadores e verificação da convergência;
+    \item Caso não haja convergência, atualização dos modificadores e retorno à segunda etapa; caso contrário, cálculo das reações e armazenamento dos resultados.
+\end{enumerate}
+
+Na implementação, limita-se o procedimento a 30 análises por estado de carregamento. São também registradas as configurações de rigidez já avaliadas, de modo a identificar ciclos de alternância. Caso ocorra um ciclo ou seja atingido o limite sem convergência, a análise é interrompida.
+
+Ressalta-se que o procedimento consiste em análises elástico-lineares sucessivas com atualização discreta das rigidezes, não correspondendo a uma análise física não linear completa do concreto armado. O modificador é prescrito pelo usuário, não sendo obtido de relações momento--curvatura ou de um modelo constitutivo de fissuração. O esforço normal médio caracteriza a solicitação axial predominante do banzo, sem avaliar a fissuração localizada decorrente dos momentos fletores locais. Assim, o procedimento permite investigar parametricamente a influência da rigidez relativa dos banzos sobre a repartição das solicitações.
+
+\subsection{Solicitações de cálculo utilizadas no dimensionamento}
+
+Para as ações uniformemente distribuídas consideradas no modelo, as intensidades resultantes característica e de cálculo são determinadas, respectivamente, por:
+
+\begin{equation}
+    q_k=\sum_{r=1}^{n_q}q_{k,r},\qquad
+    q_d=\sum_{r=1}^{n_q}\gamma_{f,r}q_{k,r},
+\end{equation}
+
+em que $n_q$ é o número de ações informadas, $q_{k,r}$ é a intensidade característica da ação $r$ e $\gamma_{f,r}$ é o respectivo coeficiente de ponderação informado pelo usuário.
+
+O procedimento iterativo é realizado independentemente para os dois estados de carregamento, permitindo que as configurações convergidas de rigidez sejam distintas. Para o dimensionamento, utilizam-se exclusivamente as solicitações nodais finais do estado de cálculo, nas barras não fictícias.
+
+Para cada seção extrema $s\in\{i,j\}$, o dimensionamento longitudinal considera simultaneamente $N_{d,s}$ e $M_{d,s}$, enquanto o dimensionamento transversal considera a magnitude da força cortante solicitante $V_{Sd,s}=|V_{d,s}|$, além dos parâmetros pertinentes ao modelo de dimensionamento adotado. Como os carregamentos já foram ponderados na análise estrutural, não se aplica uma nova majoração das solicitações.
+
+Embora os diagramas de esforços possam ser determinados ao longo dos elementos, os valores intermediários não são empregados diretamente no dimensionamento. Portanto, a discretização deve ser suficientemente refinada para representar as regiões de maiores solicitações, especialmente quando os extremos dos diagramas ocorrem entre os nós do modelo.
 
 
 \section{Dimensionamento das Armaduras Longitudinais}
