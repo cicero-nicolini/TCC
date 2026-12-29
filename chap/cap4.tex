@@ -15,7 +15,13 @@ Esta seção apresenta a metodologia adotada para o desenvolvimento do trabalho,
 
 \section{Modelo Estrutural}
 
-Para o estudo das vigas com abertura, foi escolhido um modelo de pórtico plano, em que a região do furo é formada por um quadro retangular. Essa representação permite analisar o comportamento estrutural da região da abertura e a interação entre seus elementos, supondo um mecanismo de Vierendeel. A análise estrutural foi realizada pelo método da rigidez, escolhido pela facilidade de implementação computacional e pela possibilidade de aplicação a diferentes aberturas e diferentes posicionamentos sobre a viga. A Figura \ref{Fig.4.1} apresenta a configuração adotada para a análise estrutural: (a) geometria da viga com abertura; (b) correspondência entre a geometria da viga e sua representação por elementos de barra; e (c) modelo de pórtico plano utilizado na análise estrutural.
+O modelo estrutural da viga compreende barras pórtico plano, em que a região da abertura é formada por um quadro retangular. Essa representação permite analisar o comportamento estrutural da região da abertura e a interação entre seus elementos, supondo um mecanismo do tipo Vierendeel. 
+
+Resolvendo esse modelo através do método da rigidez é possível obter os deslocamentos nodais, que são então utilizados para obter os esforços internos que participarão do dimensionamento. Essa abordagem foi escolhida pela facilidade de implementação computacional e pela possibilidade de aplicação a diferentes dimensões e posicionamentos da abertura sobre a viga.
+
+\subsection{Parâmetros geométricos do modelo}
+
+A Figura \ref{Fig.4.1}(a) apresenta os parâmetros geométricos de entrada utilizados na definição do modelo estrutural. A Figura \ref{Fig.4.1}(b) apresenta a posição do modelo estrutural sobre a geometria da viga. A Figura \ref{Fig.4.1}(c) apresenta em maiores detalhes os diferentes trechos a serem modelados, com seus pontos chaves $P_i$, incluindo a identificação dos trechos $L_i$ que podem possuir diferentes seções e propriedades mecânicas. Por fim, a Figura \ref{Fig.4.1}(d) apresenta a discretização dos trechos em nós e elementos de pórtico plano. Para essa discretização é definido um tamanho máximo do elemento $l_{emax}$. Uma vez resolvido o modelo, os esforços internos obtidos nesses nós são utilizados no dimensionamento da armadura.
 
 \begin{figure}[H]
     \centering
@@ -24,10 +30,10 @@ Para o estudo das vigas com abertura, foi escolhido um modelo de pórtico plano,
 
     \begin{minipage}{10cm}
         \fontsize{10pt}{12pt}\selectfont
-        Figura \thefigure: Representação da viga com abertura e seu modelo estrutural
+        Figura \thefigure: Parâmetros geométricos da viga com abertura e seu modelo estrutural
     \end{minipage}
 
-    \includegraphics[scale=0.5]{modelo2.png}
+    \includegraphics[scale=0.7]{modelo2_refeito.png}
 
     \begin{minipage}{10cm}
         \fontsize{10pt}{12pt}\selectfont
@@ -35,13 +41,13 @@ Para o estudo das vigas com abertura, foi escolhido um modelo de pórtico plano,
     \end{minipage}
 \end{figure}
 
-\subsection{Parâmetros Geométricos e Mecânicos do Modelo}
-
-As barras nas regiões fora da abertura têm a seção transversal da viga maciça, as seções transversais das barras que formam os banzos horizontais, superior e inferior, têm dimensões definidas a partir do desconto da região vazada.
+As barras nos trechos $L_1, L_2, L_9$ e $L_{10}$ têm a seção transversal da viga maciça. As barras nos trechos $L_4$ e $L_3$ possuem seções transversais  definidas a partir do desconto da abertura.
 
 No que diz respeito à definição da rigidez da estrutura, foi considerado o módulo de elasticidade $E_{cs}$ do concreto indicado no item 14.5.2 da NBR6118 \citeonline{ABNT_NBR6118_2026} para análises considerando comportamento elástico-linear do material. As barras que formam as bordas laterais do furo foram definidas com uma rigidez muito maior que a dos demais elementos, definida por um módulo de elásticidade e um momento de inércia muito grande. Isso foi feito adotando-se seções transversais de 100x100 cm e módulo de elasticidade de 100 $E_{cs}$. Dessa forma, como essas barras têm apenas deslocamento de corpo rígido, as solicitações internas são transmitidas para os banzos apenas em função da altura de seus centros e suas rigidezes relativas.
 
-\subsection{Descrição do Método da Rigidez}
+A rigidez à flexão das barras que compõe o banzo tracionado da abertura pode ser reduzida por meio de um coeficiente $\beta_{t,p}$, definido para cada abertura $p$, de forma a representar a redução da rigidez à flexão dos banzos tracionados devido à fissuração do concreto. O procedimento iterativo adotado para a determinação desse coeficiente é apresentado na subseção \ref{subsec:iteracao_banzos}. 
+
+\subsection{Breve descrição do Método da Rigidez}
 
 Segundo \citeonline{Soriano2005}, o método da rigidez consiste na formulação de um sistema de equações de equilíbrio, cuja matriz de coeficientes corresponde à matriz de rigidez da estrutura e o vetor de termos independentes representa o vetor de forças nodais. Esse sistema pode ser obtido a partir dos sistemas de equações de equilíbrio das diversas barras que compõem a estrutura. Quando os elementos são expressos no sistema de coordenadas global da estrutura, os coeficientes de rigidez correspondentes aos mesmos graus de liberdade globais são somados, permitindo a montagem da matriz de rigidez da estrutura por meio da adição direta. O mesmo procedimento é aplicado à montagem do vetor de forças. Por fim, os deslocamentos (graus de liberdades nodais) da estrutura são expressos pela equação matricial \ref{eq:rigidez_estrutura}.
 
