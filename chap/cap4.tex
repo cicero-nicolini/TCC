@@ -21,7 +21,7 @@ Resolvendo esse modelo através do método da rigidez é possível obter os desl
 
 \subsection{Parâmetros geométricos e mecânicos do modelo}
 
-A Figura \ref{Fig.4.1}(a) apresenta os parâmetros geométricos de entrada utilizados na definição do modelo estrutural. A Figura \ref{Fig.4.1}(b) apresenta a posição do modelo estrutural sobre a geometria da viga. A Figura \ref{Fig.4.1}(c) apresenta em maiores detalhes os diferentes trechos a serem modelados, com seus pontos chaves $P_i$, incluindo a identificação dos trechos $L_i$ que podem possuir diferentes seções e propriedades mecânicas. Por fim, a Figura \ref{Fig.4.1}(d) apresenta a discretização dos trechos em nós e elementos de pórtico plano. Para essa discretização é definido um tamanho máximo do elemento $l_{emax}$. Uma vez resolvido o modelo, os esforços internos obtidos nesses nós são utilizados no dimensionamento da armadura.
+A Figura \ref{Fig.4.1}(a) apresenta os parâmetros geométricos de entrada utilizados na definição do modelo estrutural. A Figura \ref{Fig.4.1}(b) ilustra a posição do modelo estrutural sobre a geometria da viga. A Figura \ref{Fig.4.1}(c) mostra em maiores detalhes os diferentes trechos a serem modelados, com seus pontos chaves $P_i$, incluindo a identificação dos trechos $L_i$ que podem possuir diferentes seções e propriedades mecânicas. Por fim, a Figura \ref{Fig.4.1}(d) apresenta a discretização dos trechos em nós e elementos de pórtico plano. Para essa discretização é definido um tamanho máximo do elemento $l_{emax}$. Uma vez resolvido o modelo, os esforços internos obtidos nesses nós são utilizados no dimensionamento da armadura.
 
 \begin{figure}[H]
     \centering
@@ -30,10 +30,10 @@ A Figura \ref{Fig.4.1}(a) apresenta os parâmetros geométricos de entrada utili
 
     \begin{minipage}{10cm}
         \fontsize{10pt}{12pt}\selectfont
-        Figura \thefigure: Parâmetros geométricos da viga com abertura e seu modelo estrutural
+        Figura \thefigure: Parâmetros geométricos da viga com abertura e seu modelo estrutural: a) parâmetros geométricos de entrada; b) posição do modelo estrutural sobre a geometria da viga; c) trechos do modelo estrutural; d) discretização dos trechos em nós e elementos de pórtico plano
     \end{minipage}
 
-    \includegraphics[scale=0.7]{modelo2_refeito.png}
+    \includegraphics[scale=0.68]{modelo2_refeito.png}
 
     \begin{minipage}{10cm}
         \fontsize{10pt}{12pt}\selectfont
@@ -72,6 +72,31 @@ Em que $E_{ci}$ é o módulo de elasticidade inicial do concreto, $f_{ck}$ em MP
 Os elementos de barra nos trechos verticais contíguos a abertura $L_5$, $L_6$, $L_7$ e $L_8$ foram definidos de modo a apresentar uma rigidez muito maior que a dos demais trechos, considerando um módulo de elasticidade e um momento de inércia muito grande. Isso foi feito adotando-se seções transversais de 100x100 cm e módulo de elasticidade de 100 $E_{cs}$. Dessa forma, esse trecho têm apenas deslocamento de corpo rígido e as solicitações internas são transmitidas para os banzos apenas em função da altura de seus centros e suas rigidezes relativas.
 
 Adicionalmente, considerou-se um coeficiente de redução da rigidez à flexão do banzo tracionado da abertura, de forma a representar a redução da rigidez à flexão do mesmo devido à fissuração do concreto. O procedimento iterativo adotado considerando esse coeficiente é apresentado na subseção \ref{subsec:iteracao_banzos}.
+
+Em relação às condições de contorno, o modelo estrutural da viga pode considerar apoios simples, duplos e engastamento ,todos perfeitos, através da combinação de deslocamentos e rotação nula nos nós de extremidade.
+
+Para o carregamento, o modelo estrutural da viga pode considerar cargas concentradas e distribuídas, que são então aplicadas sobre os nós do modelo através das reações de engastamento perfeito. Tanto as cargas distribuídas quanto concentradas são convertidas em forças nodais equivalentes, aplicadas nos nós de extremidade do elemento carregado.
+
+A Figura \ref{Fig.4.2} apresenta o modelo estrutural da viga com abertura, considerando as condições de contorno e o carregamento.
+
+\begin{figure}[H]
+    \centering
+    \refstepcounter{figure}
+    \label{Fig.4.2}
+
+    \begin{minipage}{10cm}
+        \fontsize{10pt}{12pt}\selectfont
+        Figura \thefigure: condições de contorno do modelo estrutural da viga com : a) parâmetros de entrada do carregamento; b) condições de contorno do modelo estrutural; c) forças nodais equivalentes em dois elementos.
+        \end{minipage}
+
+    \includegraphics[scale=0.7]{condicoes_contorno.png}
+
+    \begin{minipage}{10cm}
+        \fontsize{10pt}{12pt}\selectfont
+        Fonte: Elaborado pelo autor (2026)
+    \end{minipage}
+\end{figure}
+
 
 \subsection{Breve descrição do Método da Rigidez}
 
