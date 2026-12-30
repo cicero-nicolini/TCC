@@ -19,7 +19,7 @@ O modelo estrutural da viga compreende barras pórtico plano, em que a região d
 
 Resolvendo esse modelo através do método da rigidez é possível obter os deslocamentos nodais, que são então utilizados para obter os esforços internos que participarão do dimensionamento. Essa abordagem foi escolhida pela facilidade de implementação computacional e pela possibilidade de aplicação a diferentes dimensões e posicionamentos da abertura sobre a viga.
 
-\subsection{Parâmetros geométricos do modelo}
+\subsection{Parâmetros geométricos e mecânicos do modelo}
 
 A Figura \ref{Fig.4.1}(a) apresenta os parâmetros geométricos de entrada utilizados na definição do modelo estrutural. A Figura \ref{Fig.4.1}(b) apresenta a posição do modelo estrutural sobre a geometria da viga. A Figura \ref{Fig.4.1}(c) apresenta em maiores detalhes os diferentes trechos a serem modelados, com seus pontos chaves $P_i$, incluindo a identificação dos trechos $L_i$ que podem possuir diferentes seções e propriedades mecânicas. Por fim, a Figura \ref{Fig.4.1}(d) apresenta a discretização dos trechos em nós e elementos de pórtico plano. Para essa discretização é definido um tamanho máximo do elemento $l_{emax}$. Uma vez resolvido o modelo, os esforços internos obtidos nesses nós são utilizados no dimensionamento da armadura.
 
@@ -41,24 +41,50 @@ A Figura \ref{Fig.4.1}(a) apresenta os parâmetros geométricos de entrada utili
     \end{minipage}
 \end{figure}
 
-As barras nos trechos $L_1, L_2, L_9$ e $L_{10}$ têm a seção transversal da viga maciça. As barras nos trechos $L_4$ e $L_3$ possuem seções transversais  definidas a partir do desconto da abertura.
+As barras nos trechos $L_1, L_2, L_9$ e $L_{10}$ têm a seção retangular da viga maciça. As barras nos trechos $L_4$ e $L_3$ possuem seções transversais retangulares definidas a partir do desconto da abertura.
 
-No que diz respeito à definição da rigidez da estrutura, foi considerado o módulo de elasticidade $E_{cs}$ do concreto indicado no item 14.5.2 da NBR6118 \citeonline{ABNT_NBR6118_2026} para análises considerando comportamento elástico-linear do material. As barras que formam as bordas laterais do furo foram definidas com uma rigidez muito maior que a dos demais elementos, definida por um módulo de elásticidade e um momento de inércia muito grande. Isso foi feito adotando-se seções transversais de 100x100 cm e módulo de elasticidade de 100 $E_{cs}$. Dessa forma, como essas barras têm apenas deslocamento de corpo rígido, as solicitações internas são transmitidas para os banzos apenas em função da altura de seus centros e suas rigidezes relativas.
+No que diz respeito à definição da rigidez dos trechos, foi considerado o módulo de elasticidade secante do concreto $E_{cs}$, conforme (item 14.5.2 da NBR6118 \citeonline{ABNT_NBR6118_2026}):
 
-A rigidez à flexão das barras que compõe o banzo tracionado da abertura pode ser reduzida por meio de um coeficiente $\beta_{t,p}$, definido para cada abertura $p$, de forma a representar a redução da rigidez à flexão dos banzos tracionados devido à fissuração do concreto. O procedimento iterativo adotado para a determinação desse coeficiente é apresentado na subseção \ref{subsec:iteracao_banzos}. 
+\begin{equation}
+    E_{ci} =
+    \begin{cases}
+        5600\,\alpha_E\sqrt{f_{ck}},
+        & f_{ck} \leq 50\,\text{MPa} \\[6pt]
+        21{,}5\cdot10^3\,\alpha_E
+        \left(f_{ck}/10+1,25\right)^{1/3},
+        & 50 < f_{ck} \leq 90\,\text{MPa}
+    \end{cases}
+    \label{eq:Eci}
+\end{equation}
+
+\begin{equation}
+    E_{cs} = \alpha_i E_{ci}
+    \label{eq:Ecs}
+\end{equation}
+
+\begin{equation}
+    \alpha_i = 0,8 + 0{,}2\frac{f_{ck}}{80} < 1,0
+    \label{eq:alphai}
+\end{equation}
+
+Em que $E_{ci}$ é o módulo de elasticidade inicial do concreto, $f_{ck}$ em MPa é a resistência característica do concreto, $\alpha_e$ é o fator de correção do módulo de elasticidade devido à natureza do agregado e $\alpha_i$ é o fator de redução do módulo de elasticidade inicial para o secante.
+
+Os elementos de barra nos trechos verticais contíguos a abertura $L_5$, $L_6$, $L_7$ e $L_8$ foram definidos de modo a apresentar uma rigidez muito maior que a dos demais trechos, considerando um módulo de elasticidade e um momento de inércia muito grande. Isso foi feito adotando-se seções transversais de 100x100 cm e módulo de elasticidade de 100 $E_{cs}$. Dessa forma, esse trecho têm apenas deslocamento de corpo rígido e as solicitações internas são transmitidas para os banzos apenas em função da altura de seus centros e suas rigidezes relativas.
+
+Adicionalmente, considerou-se um coeficiente de redução da rigidez à flexão do banzo tracionado da abertura, de forma a representar a redução da rigidez à flexão do mesmo devido à fissuração do concreto. O procedimento iterativo adotado considerando esse coeficiente é apresentado na subseção \ref{subsec:iteracao_banzos}.
 
 \subsection{Breve descrição do Método da Rigidez}
 
-Segundo \citeonline{Soriano2005}, o método da rigidez consiste na formulação de um sistema de equações de equilíbrio, cuja matriz de coeficientes corresponde à matriz de rigidez da estrutura e o vetor de termos independentes representa o vetor de forças nodais. Esse sistema pode ser obtido a partir dos sistemas de equações de equilíbrio das diversas barras que compõem a estrutura. Quando os elementos são expressos no sistema de coordenadas global da estrutura, os coeficientes de rigidez correspondentes aos mesmos graus de liberdade globais são somados, permitindo a montagem da matriz de rigidez da estrutura por meio da adição direta. O mesmo procedimento é aplicado à montagem do vetor de forças. Por fim, os deslocamentos (graus de liberdades nodais) da estrutura são expressos pela equação matricial \ref{eq:rigidez_estrutura}.
+Segundo \citeonline{Soriano2005}, o método da rigidez consiste na formulação de um sistema de equações de equilíbrio, cuja matriz de coeficientes corresponde à matriz de rigidez da estrutura e o vetor de termos independentes representa o vetor de forças nodais. Esse sistema pode ser obtido a partir da montagem dos sistemas de equações de equilíbrio nodais das diversas barras que compõem a estrutura. Quando essas equações são expressas no mesmo sistema de coordenadas, por exemplo, o sistema global, os coeficientes de rigidez correspondentes aos mesmos graus de liberdade são somados, permitindo a montagem da matriz de rigidez da estrutura por meio da adição direta. O mesmo procedimento é aplicado à montagem do vetor de forças. Por fim, os deslocamentos (graus de liberdades nodais) da estrutura são expressos pela seguinte equação matricial:
 
 \begin{equation}
 \mathbf{K}\mathbf{U} = \mathbf{F}
 \label{eq:rigidez_estrutura}
 \end{equation}
 
-em que $\mathbf{K}$ é a matriz de rigidez da estrutura, $\mathbf{U}$ é o vetor de deslocamentos da estrutura e $\mathbf{F}$ é o vetor de forças nodais da estrutura.
+em que $\mathbf{K}$ é a matriz de rigidez da estrutura, $\mathbf{U}$ é o vetor de deslocamentos da estrutura e $\mathbf{F}$ é o vetor de forças nodais da estrutura, todos referenciados ao sistema de coordenadas global.
 
-A Figura \ref{Fig.4.2} a seguir apresenta um exemplo de uma estrutura formada por elementos de viga.
+A Figura \ref{Fig.4.2} a seguir apresenta um exemplo de uma estrutura formada por elementos de viga em que cada nó possui dois graus de liberdade, um deslocamento vertical e uma rotação fora do plano.
 
 \begin{figure}[H]
     \centering
@@ -78,7 +104,7 @@ A Figura \ref{Fig.4.2} a seguir apresenta um exemplo de uma estrutura formada po
     \end{minipage}
 \end{figure}
 
-A Figura \ref{Fig.4.3} demonstra a montagem da matriz de rigidez da estrutura a partir da adição direta das matrizes de rigidez dos elementos.
+A Figura \ref{Fig.4.3} ilustra a montagem da matriz de rigidez da estrutura a partir da adição direta das matrizes de rigidez dos elementos.
 
 \begin{figure}[H]
     \centering

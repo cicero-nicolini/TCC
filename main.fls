@@ -1540,7 +1540,6 @@ INPUT .\fig\\viga.png
 INPUT .\fig\\viga.png
 INPUT .\fig\\viga.png
 INPUT .\fig\\viga.png
-INPUT C:\Program Files\MiKTeX\fonts\vf\adobe\times\ptmb7t.vf
 INPUT .\fig\\matriz_viga.png
 INPUT .\fig\\matriz_viga.png
 INPUT fig\\matriz_viga.png
@@ -1548,6 +1547,7 @@ INPUT .\fig\\matriz_viga.png
 INPUT .\fig\\matriz_viga.png
 INPUT .\fig\\matriz_viga.png
 INPUT .\fig\\matriz_viga.png
+INPUT C:\Program Files\MiKTeX\fonts\vf\adobe\times\ptmb7t.vf
 INPUT C:\Program Files\MiKTeX\fonts\vf\adobe\times\ptmb7t.vf
 INPUT C:\Program Files\MiKTeX\fonts\tfm\adobe\times\ptmb8r.tfm
 INPUT C:\Program Files\MiKTeX\fonts\vf\adobe\times\zptmcm7m.vf
